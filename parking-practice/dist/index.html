@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b27"><meta name="description" content="俯视练习倒车入库与侧方停车，手机方向盘、自动挡、油门和刹车。">
+<title>科目二 · 俯视练车</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101b27'/%3E%3Cpath d='M9 25V7h14v18M9 22h14' fill='none' stroke='%2363dfbd' stroke-width='3'/%3E%3Crect x='13' y='12' width='6' height='9' rx='2' fill='%2363dfbd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+ <header class="topbar">
+  <div class="brand"><span class="brandmark" aria-hidden="true">P</span><div><h1>俯视练车</h1><span class="brand-sub">科目二 · 自动挡</span></div></div>
+  <nav class="tasks" aria-label="练习项目"><button id="reverse" class="task active" aria-pressed="true">倒车入库</button><button id="parallel" class="task" aria-pressed="false">侧方停车</button></nav>
+  <div class="header-actions"><a class="quiet offline-link" href="./parking-offline.html" download="停车练习_离线版.html">离线版</a><button id="reset" class="quiet">重来</button><button id="help" class="quiet" aria-label="操作说明">说明</button></div>
+ </header>
+ <section class="stage" aria-label="俯视停车练习场">
+  <canvas id="world3d" aria-label="3D斜上方停车练习画面"></canvas>
+  <canvas id="scene" aria-label="俯视练车画面，使用下方方向盘、挡位、油门和刹车控制车辆">你的浏览器需要支持 Canvas 才能显示练车画面。</canvas>
+  <div class="levels" role="group" aria-label="关卡难度"><button data-level="0" class="active" aria-pressed="true">01 标准</button><button data-level="1" aria-pressed="false">02 进阶</button><button data-level="2" aria-pressed="false">03 挑战</button></div>
+  <div class="mission"><span class="eyebrow">当前目标</span><strong id="goal">倒进车库，摆正后停车</strong></div>
+  <div class="view-tools"><button id="camera-reset" class="view-btn">视角复位</button><button id="view-switch" class="view-btn">视角 <span id="view-state">3D</span></button> <button id="guide" class="view-btn active" aria-pressed="true">轨迹辅助 <span id="guide-state">开</span></button></div>
+  <div class="status" id="status" role="status" aria-live="polite">挂 R 开始练习 · 松开刹车后车辆会缓慢蠕行</div>
+  <button id="next-level" class="next-level" hidden>下一关</button>
+  <div class="stage-legend"><span><i class="mint"></i>目标车位</span><span><i class="amber"></i>注意边界</span></div>
+ </section>
+ <section class="controls" aria-label="驾驶操作">
+  <div class="steering-group">
+   <div id="wheel" role="slider" tabindex="0" aria-label="方向盘角度，左负右正" aria-valuemin="-540" aria-valuemax="540" aria-valuenow="0">
+    <svg class="wheel-graphic" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="72" class="rim-shadow"/><circle cx="90" cy="90" r="72" class="rim"/><path d="M90 90L27 61M90 90l63-29M90 90v69" class="spokes"/><circle cx="90" cy="90" r="24" class="hub"/><path d="M84 18h12" class="marker"/><text x="90" y="95" text-anchor="middle">P</text></svg>
+    <span class="wheel-note">拖动转向</span>
+   </div>
+   <div class="steer-meta"><span>方向盘 <strong id="wheel-angle">0°</strong></span><button id="center" class="small-btn">回正</button></div>
+  </div>
+  <div class="telemetry"><div class="speed"><strong id="speed">0.0</strong><span>km/h</span></div><div class="telemetry-row"><span>前轮转角</span><strong id="tire-angle">0°</strong></div><div class="telemetry-row"><span>车身偏角</span><strong id="heading-angle">90°</strong></div><div class="creep-note">低速练习 · 松刹车蠕行</div></div>
+  <div class="gear-group"><span class="control-label">自动挡</span><div class="gear-options" role="group" aria-label="挡位"><button data-gear="D" aria-pressed="false"><b>D</b><span>前进</span></button><button data-gear="P" class="selected" aria-pressed="true"><b>P</b><span>停车</span></button><button data-gear="R" aria-pressed="false"><b>R</b><span>倒车</span></button></div><span class="gear-tip" id="gear-tip">停车后换挡</span></div>
+  <div class="pedals"><button id="brake" class="pedal brake"><span class="pedal-lines" aria-hidden="true"></span><strong>刹车</strong><small>按住减速</small></button><button id="throttle" class="pedal throttle"><span class="pedal-lines" aria-hidden="true"></span><strong>油门</strong><small>按住加速</small></button></div>
+ </section>
+ <footer class="foot"><span id="hint">先挂 R，向右打方向倒入车库；车身接近摆正时回轮，再轻踩刹车。</span><span class="foot-tag">2D / 3D · 低速练习</span></footer>
+</main>
+<dialog id="help-dialog">
+ <div class="dialog-top"><h2>开始练习</h2><button id="close-help" class="quiet" aria-label="关闭说明">关闭</button></div>
+ <p>点击「视角」切换 2D / 3D，车辆与关卡状态保留。3D 场景单指拖动旋转、双指捏合缩放；鼠标拖动旋转、滚轮缩放，点击「视角复位」回到默认位置。</p>
+ <p>先挂 <b>R 倒车</b>或 <b>D 前进</b>。松开刹车会缓慢蠕行；按住油门加速，按住刹车停车。行驶中不能直接换挡。</p>
+ <p>拖动方向盘可连续转动，左右各 1.5 圈。松手后保持角度，点击「回正」归零；行驶时有轻微回正趋势。辅助虚线显示当前转角下的倒车或前进轨迹。</p>
+ <p>两张地图各有三个关卡，可自由切换。车身进入绿色车位、方向摆正并停稳，即完成练习。碰到障碍物或边线后车辆会停下；可换挡驶离，再调整位置。反馈采用练习规则。</p>
+ <div class="keyboard"><b>电脑键盘</b><span>← → 转向 · ↑ 油门 · ↓ / 空格 刹车</span><span>D / R / P 换挡 · C 回正</span></div>
+ <details><summary>车辆模型与练习范围</summary><p>天云灰 A4L 风格车辆，车长 4.858 m、宽 1.847 m、轴距 2.908 m。几何尺寸参考奥迪车型资料；前轮最大转角 35°、转向比、踏板响应和蠕行速度为游戏设定，未进行实车标定。按低速单轨运动学计算车身轨迹，并绘制内外前轮转角。含油门渐进加速、制动、自动挡蠕行和车身边界检测。</p><p>车位与完成判定为本游戏的练习设置，不代表考场尺寸或官方扣分标准。用于理解转向与停车轨迹，不提供车内视野和教练车点位，也不模拟轮胎打滑、悬架或坡道。车身碰撞边界不含后视镜。</p><p>车型参考：<a href="https://www.audi.cn/zh/models/a/a4/a4l.html" target="_blank" rel="noopener">奥迪 A4L</a>。模型参考：<a href="https://www.mathworks.com/help/nav/ref/bicyclekinematics.html" target="_blank" rel="noopener">MathWorks 车辆运动学文档</a>。项目参考：<a href="https://szjj.sz.gov.cn/ZTLM/ZT_JDJSZSB/CCLCT/content/post_11738826.html" target="_blank" rel="noopener">深圳交警科目二说明</a>。</p></details>
+ <p class="orientation-note">手机横屏操作空间更大；竖屏也可以玩。</p>
+</dialog>
+<script src="./game.js"></script>
+</body></html>

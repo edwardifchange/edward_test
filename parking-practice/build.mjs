@@ -1,0 +1,11 @@
+import { build } from 'esbuild';
+import { readFileSync, writeFileSync } from 'node:fs';
+await build({entryPoints:['dist/app.mjs'],bundle:true,format:'iife',minify:true,outfile:'dist/game.js'});
+let html=readFileSync('dist/index.html','utf8');
+const css=readFileSync('dist/style.css','utf8');
+const image='data:image/png;base64,'+readFileSync('dist/car.png').toString('base64');
+const js=readFileSync('dist/game.js','utf8').replace('./car.png',image).replaceAll('</script','<\\/script');
+html=html.replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+css+'</style>').replace('<script src="./game.js"></script>',()=>'<script>'+js+'</script>');
+html=html.replace(/<a class="quiet offline-link"[^>]*>离线版<\/a>/,'');
+writeFileSync('dist/parking-offline.html',html);
+console.log('Built browser bundle and self-contained offline HTML.');
